@@ -31,7 +31,7 @@ var errUsage = errors.New("usage: dnshook-run config.json action fqdn value")
 
 func main() {
 	if err := run(os.Args[1:], os.Stdout); err != nil {
-		fmt.Fprintln(os.Stderr, err)
+		_, _ = fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
 }
@@ -41,20 +41,9 @@ func run(args []string, out io.Writer) error {
 	if len(args) != argCount {
 		return errUsage
 	}
-	data, err := os.ReadFile(args[0]) //nolint:gosec // G703: The operator explicitly selects the local configuration path.
+	cfg, defs, err := loadConfig(args[0])
 	if err != nil {
-		return fmt.Errorf("read config: %w", err)
-	}
-	var cfg config
-	if err = json.Unmarshal(data, &cfg); err != nil {
-		return fmt.Errorf("decode config: %w", err)
-	}
-	if err = cfg.Routes.Validate(); err != nil {
-		return fmt.Errorf("routes: %w", err)
-	}
-	defs, err := dnshook.Load(cfg.Hooks, nil)
-	if err != nil {
-		return fmt.Errorf("load: %w", err)
+		return err
 	}
 	name, timeout, ok := cfg.Routes.Match(args[2])
 	if !ok || defs[name] == nil {
@@ -64,15 +53,45 @@ func run(args []string, out io.Writer) error {
 	defer stop()
 	var runner dnshook.Runner
 	result, runErr := runner.Run(ctx, defs[name], dnshook.Invocation{Timeout: timeout, Args: args[1:]})
+	if runErr == nil {
+		return write(out, result)
+	}
+	// A hook that ran and failed still has its output and exit code to show;
+	// any other error means nothing ran.
+	if he, ok := errors.AsType[*dnshook.HookError](runErr); ok {
+		if err = write(out, he.Result); err != nil {
+			return err
+		}
+	}
+	return fmt.Errorf("run: %w", runErr)
+}
+
+func loadConfig(path string) (config, map[string]*dnshook.Definition, error) {
+	var cfg config
+	data, err := os.ReadFile(path) //nolint:gosec // G703: The operator explicitly selects the local configuration path.
+	if err != nil {
+		return cfg, nil, fmt.Errorf("read config: %w", err)
+	}
+	if err = json.Unmarshal(data, &cfg); err != nil {
+		return cfg, nil, fmt.Errorf("decode config: %w", err)
+	}
+	if err = cfg.Routes.Validate(); err != nil {
+		return cfg, nil, fmt.Errorf("routes: %w", err)
+	}
+	defs, err := dnshook.Load(cfg.Hooks, nil)
+	if err != nil {
+		return cfg, nil, fmt.Errorf("load: %w", err)
+	}
+	return cfg, defs, nil
+}
+
+func write(out io.Writer, r dnshook.Result) error {
 	summary := report{
-		Hook: result.Hook, Output: result.Output, Exit: result.Exit,
-		TookMs: result.Took.Milliseconds(), TimedOut: result.TimedOut,
+		Hook: r.Hook, Output: r.Output, Exit: r.Exit,
+		TookMs: r.Took.Milliseconds(), TimedOut: r.TimedOut,
 	}
-	if err = json.NewEncoder(out).Encode(summary); err != nil {
+	if err := json.NewEncoder(out).Encode(summary); err != nil {
 		return fmt.Errorf("write result: %w", err)
-	}
-	if runErr != nil {
-		return fmt.Errorf("run: %w", runErr)
 	}
 	return nil
 }

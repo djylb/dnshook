@@ -138,9 +138,9 @@ func escapeUntrusted(s string) string {
 		case !untrustedControl(r):
 			b.WriteRune(r)
 		case r < utf8.RuneSelf:
-			fmt.Fprintf(&b, "\\x%02x", r)
+			_, _ = fmt.Fprintf(&b, "\\x%02x", r)
 		default:
-			fmt.Fprintf(&b, "\\u{%04X}", r)
+			_, _ = fmt.Fprintf(&b, "\\u{%04X}", r)
 		}
 	}
 	return b.String()

@@ -107,8 +107,11 @@ func TestOutputTail(t *testing.T) {
 	var r dnshook.Runner
 	h := shell(`i=0; while [ "$i" -lt 2000 ]; do echo "line $i"; i=$((i+1)); done; echo END`)
 	res, err := r.Run(t.Context(), load(t, h)["h"], dnshook.Invocation{})
-	if err != nil || len(res.Output) != dnshook.MaxOutput+len("…") || !strings.HasPrefix(res.Output, "…") || !strings.HasSuffix(res.Output, "line 1999\nEND\n") {
-		t.Fatalf("tail length %d, error %v", len(res.Output), err)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(res.Output) != dnshook.MaxOutput+len("…") || !strings.HasPrefix(res.Output, "…") || !strings.HasSuffix(res.Output, "line 1999\nEND\n") {
+		t.Fatalf("tail length %d", len(res.Output))
 	}
 }
 
