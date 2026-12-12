@@ -1,0 +1,369 @@
+{
+  "domains": [
+    {
+      "in": "Example.COM.",
+      "norm": "example.com",
+      "ok": true
+    },
+    {
+      "in": "a_b.example",
+      "norm": "a_b.example",
+      "ok": false
+    },
+    {
+      "in": "-a.example",
+      "norm": "-a.example",
+      "ok": false
+    },
+    {
+      "in": "a-.example",
+      "norm": "a-.example",
+      "ok": false
+    },
+    {
+      "in": "*.example.com",
+      "norm": "*.example.com",
+      "ok": false
+    },
+    {
+      "in": "",
+      "norm": "",
+      "ok": false
+    },
+    {
+      "in": ".",
+      "norm": "",
+      "ok": false
+    },
+    {
+      "in": "a..b",
+      "norm": "a..b",
+      "ok": false
+    },
+    {
+      "in": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com",
+      "norm": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com",
+      "ok": false
+    },
+    {
+      "in": "a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a",
+      "norm": "a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a",
+      "ok": false
+    },
+    {
+      "in": "xn--bcher-kva.example",
+      "norm": "xn--bcher-kva.example",
+      "ok": true
+    },
+    {
+      "in": "ex ample.com",
+      "norm": "ex ample.com",
+      "ok": false
+    },
+    {
+      "in": "  A-1.b.  ",
+      "norm": "a-1.b",
+      "ok": true
+    },
+    {
+      "in": "bücher.de",
+      "norm": "bücher.de",
+      "ok": false
+    },
+    {
+      "in": "a..",
+      "norm": "a.",
+      "ok": false
+    },
+    {
+      "in": "a",
+      "norm": "a",
+      "ok": true
+    },
+    {
+      "in": "1.2.3.4",
+      "norm": "1.2.3.4",
+      "ok": true
+    },
+    {
+      "in": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "norm": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "ok": true
+    },
+    {
+      "in": "a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a",
+      "norm": "a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a",
+      "ok": true
+    },
+    {
+      "in": "a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.ab",
+      "norm": "a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.ab",
+      "ok": false
+    }
+  ],
+  "routes": [
+    {
+      "name": "example.com",
+      "hook": "cf",
+      "timeout": 2000000000,
+      "default": true
+    },
+    {
+      "name": "www.example.com",
+      "hook": "cf",
+      "timeout": 2000000000,
+      "default": true
+    },
+    {
+      "name": "*.example.com",
+      "hook": "cf",
+      "timeout": 2000000000,
+      "default": true
+    },
+    {
+      "name": "_acme-challenge.b.a.example.com",
+      "hook": "sub",
+      "timeout": 1000000000,
+      "default": true
+    },
+    {
+      "name": "a.example.com.",
+      "hook": "sub",
+      "timeout": 1000000000,
+      "default": true
+    },
+    {
+      "name": "badexample.com",
+      "hook": "lan",
+      "timeout": 2000000000,
+      "default": true
+    },
+    {
+      "name": "x.org",
+      "hook": "lan",
+      "timeout": 2000000000,
+      "default": true
+    },
+    {
+      "name": "EXAMPLE.COM",
+      "hook": "cf",
+      "timeout": 2000000000,
+      "default": true
+    },
+    {
+      "name": "*.A.EXAMPLE.COM.",
+      "hook": "sub",
+      "timeout": 1000000000,
+      "default": true
+    },
+    {
+      "name": "org.test",
+      "hook": "cf",
+      "timeout": 2000000000,
+      "default": true
+    },
+    {
+      "name": "b.org.test.",
+      "hook": "cf",
+      "timeout": 2000000000,
+      "default": true
+    },
+    {
+      "name": "example.com..",
+      "hook": "lan",
+      "timeout": 2000000000,
+      "default": true
+    },
+    {
+      "name": "example.com",
+      "hook": "cf",
+      "timeout": 2000000000,
+      "default": false
+    },
+    {
+      "name": "www.example.com",
+      "hook": "cf",
+      "timeout": 2000000000,
+      "default": false
+    },
+    {
+      "name": "*.example.com",
+      "hook": "cf",
+      "timeout": 2000000000,
+      "default": false
+    },
+    {
+      "name": "_acme-challenge.b.a.example.com",
+      "hook": "sub",
+      "timeout": 1000000000,
+      "default": false
+    },
+    {
+      "name": "a.example.com.",
+      "hook": "sub",
+      "timeout": 1000000000,
+      "default": false
+    },
+    {
+      "name": "badexample.com",
+      "hook": "",
+      "timeout": 0,
+      "default": false
+    },
+    {
+      "name": "x.org",
+      "hook": "",
+      "timeout": 0,
+      "default": false
+    },
+    {
+      "name": "EXAMPLE.COM",
+      "hook": "cf",
+      "timeout": 2000000000,
+      "default": false
+    },
+    {
+      "name": "*.A.EXAMPLE.COM.",
+      "hook": "sub",
+      "timeout": 1000000000,
+      "default": false
+    },
+    {
+      "name": "org.test",
+      "hook": "cf",
+      "timeout": 2000000000,
+      "default": false
+    },
+    {
+      "name": "b.org.test.",
+      "hook": "cf",
+      "timeout": 2000000000,
+      "default": false
+    },
+    {
+      "name": "example.com..",
+      "hook": "",
+      "timeout": 0,
+      "default": false
+    }
+  ],
+  "tails": [
+    {
+      "max": 16,
+      "lines": [
+        "B=s3cr3t",
+        "A=s3cr3t-token-value",
+        "C=",
+        "D=s3cr3t"
+      ],
+      "writes": [
+        "xx s3cr3t-to",
+        "ken-value yy"
+      ],
+      "want": "xx [redacted] yy"
+    },
+    {
+      "max": 8,
+      "lines": [
+        "B=s3cr3t",
+        "A=s3cr3t-token-value",
+        "C=",
+        "D=s3cr3t"
+      ],
+      "writes": [
+        "0123456789 s3cr3t-token-value tail"
+      ],
+      "want": "…ed] tail"
+    },
+    {
+      "max": 40,
+      "lines": [
+        "B=s3cr3t",
+        "A=s3cr3t-token-value",
+        "C=",
+        "D=s3cr3t"
+      ],
+      "writes": [
+        "s3cr3t-token-value",
+        " s3cr3t\u001b[31m\n"
+      ],
+      "want": "[redacted] [redacted]\\x1b[31m\n"
+    },
+    {
+      "max": 10,
+      "lines": null,
+      "writes": [
+        "a\t\r\n\u007f\u0000"
+      ],
+      "want": "a\t\\x0d\n\\x7f\\x00"
+    },
+    {
+      "max": 5,
+      "lines": null,
+      "writes": [
+        "012345",
+        "678"
+      ],
+      "want": "…45678"
+    },
+    {
+      "max": 2,
+      "lines": null,
+      "writes": [
+        "你"
+      ],
+      "want": "…�"
+    },
+    {
+      "max": 8,
+      "lines": null,
+      "writes": [
+        "12345678"
+      ],
+      "want": "12345678"
+    }
+  ],
+  "envs": [
+    {
+      "input": " # comment\r\n \n  A=\"hi there\"  \nB=$A=123 # literal\n C=\nX= hi\t\nA=last",
+      "lines": [
+        "A=\"hi there\"",
+        "B=$A=123 # literal",
+        "C=",
+        "X= hi",
+        "A=last"
+      ],
+      "err": ""
+    },
+    {
+      "input": "   ",
+      "lines": null,
+      "err": ""
+    },
+    {
+      "input": "=missing",
+      "lines": null,
+      "err": "vars:1: not KEY=VALUE"
+    },
+    {
+      "input": "\n# ok\nno equals",
+      "lines": null,
+      "err": "vars:3: not KEY=VALUE"
+    },
+    {
+      "input": "bad key=1",
+      "lines": null,
+      "err": "vars:1: not KEY=VALUE"
+    },
+    {
+      "input": "bad\tkey=2",
+      "lines": null,
+      "err": "vars:1: not KEY=VALUE"
+    },
+    {
+      "input": "A =1",
+      "lines": null,
+      "err": "vars:1: not KEY=VALUE"
+    }
+  ]
+}
