@@ -8,7 +8,7 @@
     {
       "in": "a_b.example",
       "norm": "a_b.example",
-      "ok": false
+      "ok": true
     },
     {
       "in": "-a.example",

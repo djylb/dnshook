@@ -15,6 +15,10 @@ func NormName(name string) string {
 // ValidHost reports whether s is an ASCII host name without a trailing dot.
 // Internationalized labels must already be in A-label form.
 func ValidHost(s string) bool {
+	return !strings.ContainsRune(s, '_') && validName(s)
+}
+
+func validName(s string) bool {
 	const maxName, maxLabel = 253, 63
 	if len(s) > maxName {
 		return false
@@ -24,7 +28,7 @@ func ValidHost(s string) bool {
 			return false
 		}
 		for _, c := range label {
-			if !hostChar(c) {
+			if !nameChar(c) {
 				return false
 			}
 		}
@@ -32,14 +36,15 @@ func ValidHost(s string) bool {
 	return true
 }
 
-func hostChar(c rune) bool {
-	return c == '-' || c >= '0' && c <= '9' || c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z'
+func nameChar(c rune) bool {
+	return c == '_' || c == '-' || c >= '0' && c <= '9' || c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z'
 }
 
-// NormDomain returns NormName(s) and whether it passes ValidHost.
+// NormDomain returns NormName(s) and whether it is a valid DNS suffix.
+// DNS labels may also contain underscores, unlike host labels.
 func NormDomain(s string) (string, bool) {
 	d := NormName(s)
-	return d, ValidHost(d)
+	return d, validName(d)
 }
 
 func withoutWildcard(s string) string {
@@ -70,7 +75,7 @@ type Routes []Route
 var (
 	errDefaults = errors.New("dns hook: multiple enabled default routes")
 	errName     = errors.New("empty hook name")
-	errDomain   = errors.New("invalid ASCII host name")
+	errDomain   = errors.New("invalid ASCII DNS suffix")
 )
 
 // Validate checks enabled names, suffixes and uniqueness of the default.

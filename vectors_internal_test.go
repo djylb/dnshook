@@ -8,9 +8,7 @@ import (
 	"time"
 )
 
-// Captured by running the original matcher (all hooks authorized, 2s
-// caps), normalizer with an RFC 1123 LDH check, env parser and tail. The window-boundary
-// case uses the corrected redaction described in the README.
+// Reference cases for DNS suffixes, routing, environment parsing and output.
 type vectors struct {
 	Domains []struct {
 		In   string `json:"in"`
@@ -124,5 +122,26 @@ func TestRoutes(t *testing.T) {
 	}
 	if name, _, ok := (Routes{def, {Name: "unknown", Enabled: true, Domains: []string{"example.com"}}}).Match("example.com"); !ok || name != "unknown" {
 		t.Fatal("match fell back before authorization")
+	}
+}
+
+func TestDelegatedZone(t *testing.T) {
+	t.Parallel()
+	const child = "child"
+	const zone = "_acme-challenge.example.org"
+	routes := Routes{
+		{Name: "parent", Domains: []string{"example.org"}, Enabled: true},
+		{Name: child, Domains: []string{"*._acme-challenge.example.org."}, Enabled: true},
+	}
+	if ValidHost(zone) {
+		t.Error("accepted DNS owner as a host")
+	}
+	if err := routes.Validate(); err != nil {
+		t.Fatal(err)
+	}
+	for name, want := range map[string]string{zone: child, "TXT._ACME-challenge.example.org.": child, "other" + zone: "parent"} {
+		if got, _, ok := routes.Match(name); !ok || got != want {
+			t.Errorf("Match(%q) = %q, want %q", name, got, want)
+		}
 	}
 }

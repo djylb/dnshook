@@ -30,7 +30,10 @@ func update(ctx context.Context, runner *dnshook.Runner, name, value string) err
 ```
 
 Load once per configuration and keep the same runner across changes.
-The longest matching label suffix wins. One enabled route may omit domains
+The longest matching label suffix wins. Route suffixes and `NormDomain`
+accept underscores, including delegated zones such as
+`_acme-challenge.example.org`. Use `ValidHost` for host names, which
+exclude underscores. One enabled route may omit domains
 to serve as the default. The host owns authorization. After `Match`, check
 the selected hook's allowed suffixes with `Under`. If authorization fails,
 treat the name as unserved and do not try another route.
