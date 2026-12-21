@@ -37,9 +37,10 @@ func (a Adapter) DeleteRecords(ctx context.Context, zone string, records []libdn
 
 func each(ctx context.Context, zone string, records []libdns.Record, call func(context.Context, string, string) error) ([]libdns.Record, error) {
 	var done []libdns.Record
+	var err error
 	for _, rec := range records {
-		if err := ctx.Err(); err != nil {
-			return done, err
+		if err = ctx.Err(); err != nil {
+			break
 		}
 		rr := rec.RR()
 		if rr.Type != "TXT" {
@@ -49,10 +50,10 @@ func each(ctx context.Context, zone string, records []libdns.Record, call func(c
 			return done, errCallback
 		}
 		fqdn := strings.TrimSuffix(libdns.AbsoluteName(rr.Name, zone), ".")
-		if err := call(ctx, fqdn, rr.Data); err != nil {
-			return done, err
+		if err = call(ctx, fqdn, rr.Data); err != nil {
+			break
 		}
 		done = append(done, rec)
 	}
-	return done, nil
+	return done, err
 }

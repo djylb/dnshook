@@ -40,8 +40,13 @@ func FuzzReviewCompletedPrefix(f *testing.F) {
 		if calls != cancelAt || len(done) != cancelAt {
 			t.Fatalf("completed prefix: calls=%d records=%d, want=%d", calls, len(done), cancelAt)
 		}
-		if cancelAt < n && !errors.Is(err, context.Canceled) || cancelAt == n && err != nil {
-			t.Fatalf("unexpected cancellation result: %v", err)
-		}
+		checkReviewPrefixError(t, err, cancelAt < n)
 	})
+}
+
+func checkReviewPrefixError(t *testing.T, err error, canceled bool) {
+	t.Helper()
+	if canceled && !errors.Is(err, context.Canceled) || !canceled && err != nil {
+		t.Fatalf("unexpected cancellation result: %v", err)
+	}
 }

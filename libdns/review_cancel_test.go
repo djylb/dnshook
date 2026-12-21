@@ -10,9 +10,11 @@ import (
 )
 
 func TestReviewBatchCancellation(t *testing.T) {
+	t.Parallel()
 	for _, action := range []string{"append", "delete"} {
 		for _, before := range []bool{false, true} {
 			t.Run(action+map[bool]string{false: "/between", true: "/before"}[before], func(t *testing.T) {
+				t.Parallel()
 				ctx, cancel := context.WithCancel(t.Context())
 				defer cancel()
 				if before {
