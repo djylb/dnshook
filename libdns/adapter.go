@@ -10,7 +10,8 @@ import (
 )
 
 // Adapter handles one TXT value at a time. Callbacks receive an absolute
-// name without its final dot and are responsible for any cleanup.
+// name without its final dot and are responsible for any cleanup. A running
+// callback must honor its context; cancellation stops subsequent callbacks.
 type Adapter struct {
 	Add    func(ctx context.Context, fqdn, value string) error
 	Delete func(ctx context.Context, fqdn, value string) error
@@ -37,6 +38,9 @@ func (a Adapter) DeleteRecords(ctx context.Context, zone string, records []libdn
 func each(ctx context.Context, zone string, records []libdns.Record, call func(context.Context, string, string) error) ([]libdns.Record, error) {
 	var done []libdns.Record
 	for _, rec := range records {
+		if err := ctx.Err(); err != nil {
+			return done, err
+		}
 		rr := rec.RR()
 		if rr.Type != "TXT" {
 			return done, errType

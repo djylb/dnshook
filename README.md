@@ -2,7 +2,9 @@
 
 Route DNS names to external commands in Go. The root module uses only the
 standard library. The separate [libdns adapter](libdns) maps TXT appends
-and deletes to your callbacks and returns the successful prefix on failure.
+and deletes to your callbacks and returns the successful prefix on failure
+or cancellation. A running callback must honor its context; no further
+callback starts after the adapter observes cancellation.
 
 ```go
 func update(ctx context.Context, runner *dnshook.Runner, name, value string) error {
@@ -59,7 +61,9 @@ C1 and bidirectional formatting controls use `\u{XXXX}` (for example,
 `\u{009B}` and `\u{202E}`).
 
 The default timeout is 60 seconds. On cancellation or timeout, Unix kills
-the hook's process group and Windows terminates its kill-on-close Job
+the hook's process group. It also terminates remaining processes in that
+group when the command exits, including when output collection exceeds
+the wait delay. Windows terminates its kill-on-close Job
 Object. Children started before Windows assigns the hook to the job can
 escape. If job creation or assignment fails, Windows still runs the
 command and kills only the hook process on cancellation or timeout.

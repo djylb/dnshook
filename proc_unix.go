@@ -8,9 +8,15 @@ import (
 )
 
 // runGroup runs the hook in its own process group and kills the whole
-// group on timeout, so children of a shell script go too.
+// group on timeout. A wrapper may exit before its workers, so also clean up
+// the group when Wait finishes (including an I/O WaitDelay expiry).
 func runGroup(cmd *exec.Cmd) error {
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
 	cmd.Cancel = func() error { return syscall.Kill(-cmd.Process.Pid, syscall.SIGKILL) }
-	return cmd.Run() //nolint:wrapcheck // The original start error becomes the redacted command output.
+	err := cmd.Start()
+	if err == nil {
+		err = cmd.Wait()
+		_ = syscall.Kill(-cmd.Process.Pid, syscall.SIGKILL)
+	}
+	return err //nolint:wrapcheck // The original error becomes the redacted command output.
 }
