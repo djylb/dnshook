@@ -1,4 +1,4 @@
-github.com/djylb/dnshook v0.0.0-20261212170502-1a00d59c9472 h1:GM5Tw3SmAKD+MMfw7+g9tauRsCu1/eI+5SirY3veUIw=
-github.com/djylb/dnshook v0.0.0-20261212170502-1a00d59c9472/go.mod h1:8m7ItxmzLWcFhXw/f7Ri6ThHV5xzD2slhI0XLS+xWd4=
+github.com/djylb/dnshook v0.0.0-20261221153048-7ef034dc6ed9 h1:rU9qXXRHAu4g50AG1O2rzSws92DGGoTzjzeZbRpL6BU=
+github.com/djylb/dnshook v0.0.0-20261221153048-7ef034dc6ed9/go.mod h1:8m7ItxmzLWcFhXw/f7Ri6ThHV5xzD2slhI0XLS+xWd4=
 github.com/libdns/libdns v1.1.1 h1:wPrHrXILoSHKWJKGd0EiAVmiJbFShguILTg9leS/P/U=
 github.com/libdns/libdns v1.1.1/go.mod h1:4Bj9+5CQiNMVGf87wjX4CY3HQJypUHRuLvlsfsZqLWQ=
