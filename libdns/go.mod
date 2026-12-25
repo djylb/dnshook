@@ -3,6 +3,6 @@ module github.com/djylb/dnshook/libdns
 go 1.27.3
 
 require (
-	github.com/djylb/dnshook v0.0.0-20261223124926-f9acd135960a
+	github.com/djylb/dnshook v0.0.0-20261225171953-3ef382426792
 	github.com/libdns/libdns v1.1.1
 )
