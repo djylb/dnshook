@@ -1,6 +1,5 @@
 //go:build unix
 
-//nolint:wrapcheck // The README shows these functions, with errors passed on as they are.
 package dnshook_test
 
 import (
@@ -15,7 +14,7 @@ func change(ctx context.Context, runner *dnshook.Runner, action, name, value str
 		{Name: "office", Command: []string{"/bin/echo"}}, // your script
 	}, nil)
 	if err != nil {
-		return "", err
+		return "", fmt.Errorf("load hooks: %w", err)
 	}
 	routes := dnshook.Routes{
 		{Name: "office", Domains: []string{"example.org"}, Enabled: true},
@@ -28,7 +27,10 @@ func change(ctx context.Context, runner *dnshook.Runner, action, name, value str
 		Args:    []string{action, name, value},
 		Timeout: timeout,
 	})
-	return result.Output, err
+	if err != nil {
+		return result.Output, fmt.Errorf("%s %s: %w", action, name, err)
+	}
+	return result.Output, nil
 }
 
 func ExampleRunner_Run() {
