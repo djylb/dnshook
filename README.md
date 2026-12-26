@@ -1,94 +1,103 @@
 # dnshook
 
-Route DNS names to external commands in Go. The root module uses only the
-standard library. The separate [libdns adapter](libdns) maps TXT appends
-and deletes to your callbacks and returns the successful prefix on failure
-or cancellation. A running callback must honor its context; no further
-callback starts after the adapter observes cancellation.
+**Let users change their DNS records with a script of their own: pick the
+command by domain name, run it safely, get its output back.**
+
+Use it when your program sets DNS records and
+
+- a user's DNS server has no API your program speaks, but the user can write a
+  ten-line script for it;
+- records of different domains go through different scripts or credentials;
+- certificates by DNS-01 or dynamic addresses need a call such as
+  `script add name value`.
+
+It writes no DNS records itself. If you know the provider's API, call that
+instead. For one fixed command and no secrets, `os/exec` is enough.
+
+What it adds to `exec.Command`:
+
+- **Routing.** The longest matching suffix chooses the hook, on label
+  boundaries, with an optional default.
+- **Order.** Calls of one hook run one after another. A newer call can replace
+  the ones that still wait.
+- **An end.** A hook has 60 seconds unless you set another limit. On Unix and
+  Windows the processes it started are killed with it.
+- **Output you can show.** The last 4 KiB, with the values of the hook's
+  environment file redacted and control characters escaped.
+- **No shell.** Arguments reach the command as they are.
+
+```sh
+go get github.com/djylb/dnshook
+```
+
+Requires Go 1.27.3. The root module uses only the standard library.
+
+## Example
 
 ```go
-func update(ctx context.Context, runner *dnshook.Runner, name, value string) error {
-    routes := dnshook.Routes{
-        {Name: "zone", Domains: []string{"example.org"}, Enabled: true},
-    }
-    if err := routes.Validate(); err != nil {
-        return err
-    }
-    hooks, err := dnshook.Load([]dnshook.Hook{
-        {Name: "zone", Command: []string{"/opt/hooks/update"}, EnvFile: "/etc/hooks/zone.env"},
-    }, os.ReadFile)
-    if err != nil {
-        return err
-    }
-    hook, timeout, ok := routes.Match(name)
-    if !ok || !dnshook.Under(name, "example.org") {
-        return dnshook.ErrNoHook
-    }
-    _, err = runner.Run(ctx, hooks[hook], dnshook.Invocation{
-        Args: []string{"add", name, value}, Timeout: timeout,
-    })
-    return err
+func change(ctx context.Context, runner *dnshook.Runner, action, name, value string) (string, error) {
+	hooks, err := dnshook.Load([]dnshook.Hook{
+		{Name: "office", Command: []string{"/bin/echo"}}, // your script
+	}, nil)
+	if err != nil {
+		return "", err
+	}
+	routes := dnshook.Routes{
+		{Name: "office", Domains: []string{"example.org"}, Enabled: true},
+	}
+	hook, timeout, ok := routes.Match(name)
+	if !ok {
+		return "", dnshook.ErrNoHook
+	}
+	result, err := runner.Run(ctx, hooks[hook], dnshook.Invocation{
+		Args:    []string{action, name, value},
+		Timeout: timeout,
+	})
+	return result.Output, err
 }
 ```
 
-Load once per configuration and keep the same runner across changes.
-The longest matching label suffix wins. Route suffixes and `NormDomain`
-accept underscores, including delegated zones such as
-`_acme-challenge.example.org`. Use `ValidHost` for host names, which
-exclude underscores. One enabled route may omit domains
-to serve as the default. The host owns authorization. After `Match`, check
-the selected hook's allowed suffixes with `Under`. If authorization fails,
-treat the name as unserved and do not try another route.
+In a real program, load the hooks once per configuration and check user input
+with `routes.Validate()`.
 
-Calls run FIFO per hook name. Set `CoalesceKey` only for calls that replace
-state, such as setting all addresses for one name. Never use it for adds
-or deletes. A newer call supersedes waiting calls with the same hook and
-key, even if the newer call is later cancelled. A running call finishes.
+## Packages
 
-Check the error from `Run` to tell whether a call was skipped. `ErrNoHook`,
-`ErrSuperseded` and context errors leave `Output` empty and `Exit` at -1.
-A failed start or unsuccessful command returns a `*HookError`.
+| You want | Package |
+| --- | --- |
+| to route names and run commands | `dnshook` |
+| to offer callbacks as a libdns provider for TXT records | `dnshook/libdns` (its own module) |
+| to try a hook from the shell | `dnshook/cmd/dnshook-run` |
 
-Commands run directly. The environment starts with inherited values,
-then the file's literal `KEY=VALUE` lines, then `Invocation.Env`. Every
-nonempty file value is redacted wherever it occurs in the combined
-output, even a single digit like `1`. Redaction covers write boundaries
-and happens before truncation to the last 4 KiB. The executor drops
-possible secret fragments at the start of the retained buffer.
+## Try a script
 
-Tabs and newlines are preserved. Other ASCII controls use `\xNN` escapes.
-C1 and bidirectional formatting controls use `\u{XXXX}` (for example,
-`\u{009B}` and `\u{202E}`).
-
-The default timeout is 60 seconds. On cancellation or timeout, Unix kills
-the hook's process group. It also terminates remaining processes in that
-group when the command exits, including when output collection exceeds
-the wait delay. Windows terminates its kill-on-close Job
-Object. Children started before Windows assigns the hook to the job can
-escape. If job creation or assignment fails, Windows still runs the
-command and kills only the hook process on cancellation or timeout.
-Other platforms also kill only the hook process.
-
-## Try it locally
-
-Save this as `hooks.json`, replacing the script path with its absolute path.
-Optional `maxTimeout` and route `timeout` use nanoseconds. The CLI reports
-elapsed milliseconds in `tookMs`. Library callers receive `Result.Took`
-as a `time.Duration` and choose their own serialization.
+[zonefile-hook.sh](examples/zonefile-hook.sh) keeps TXT records in a file. Save
+this as `hooks.json` with the absolute path of the script:
 
 ```json
 {
-  "hooks": [{"name":"local", "command":["/path/to/examples/zonefile-hook.sh", "local.zone"]}],
-  "routes": [{"name":"local", "domains":["example.org"], "enabled":true}]
+  "hooks": [{"name": "local", "command": ["/path/to/examples/zonefile-hook.sh", "local.zone"]}],
+  "routes": [{"name": "local", "domains": ["example.org"], "enabled": true}]
 }
 ```
 
 ```sh
 go run ./cmd/dnshook-run hooks.json add _challenge.example.org token
 cat local.zone
-go run ./cmd/dnshook-run hooks.json del _challenge.example.org token
 ```
 
-The example maintains a local TXT fragment for a single writer.
+## Good to know
 
-Apache-2.0 · D-Jy
+- Keep one `Runner` for the whole process, also when the configuration changes:
+  the order of calls lives in it.
+- `Match` chooses, it does not authorize. If a hook may change only some names,
+  check them with `Under`.
+- `*HookError` means the command failed or could not start. Any other error from
+  `Run` means it did not run.
+- Paths of commands and environment files must be absolute.
+
+See the [API reference](https://pkg.go.dev/github.com/djylb/dnshook) for the
+rest.
+
+## License
+
+[Apache-2.0](LICENSE)

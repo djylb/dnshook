@@ -18,7 +18,10 @@ const MaxOutput = 4 << 10
 // overrides after the inherited environment and the hook's env file.
 type Invocation struct {
 	// CoalesceKey replaces earlier waiting calls with this non-empty key
-	// on the same hook. It never interrupts a running process.
+	// on the same hook. It never interrupts a running process. Set it only
+	// where the newest call makes the earlier ones pointless, as when a call
+	// sets all addresses of a name, and never for adding or deleting a single
+	// value. A call replaces the earlier ones even if it is cancelled itself.
 	CoalesceKey string
 	Args        []string
 	Env         []string
@@ -28,6 +31,13 @@ type Invocation struct {
 
 // Runner executes one process at a time per hook name, in arrival order.
 // Its zero value is ready for concurrent use. Do not copy it after use.
+//
+// A command that runs out of time is killed. On Unix this covers its process
+// group, and whatever is left of the group is also killed when the command
+// exits. On Windows it covers the children in its job object; a child that
+// starts before the command is assigned to the job can escape, and where no
+// job can be made only the command is killed. Other systems kill only the
+// command.
 type Runner struct {
 	// Now measures elapsed time. Set it before first use. Nil uses time.Now.
 	Now func() time.Time
@@ -58,6 +68,9 @@ var ErrNoHook = errors.New("dns hook: no hook for this name")
 // ErrNoHook, ErrSuperseded and context errors mean the command was skipped.
 // These leave Output empty and Exit at -1. A failed start or an unsuccessful
 // run returns a *HookError, even when the process returned no exit code.
+//
+// The command inherits the environment of this process, then gets the
+// lines of the env file and then Invocation.Env.
 func (r *Runner) Run(ctx context.Context, d *Definition, in Invocation) (Result, error) {
 	if d == nil || d.name == "" {
 		return Result{Exit: -1}, ErrNoHook

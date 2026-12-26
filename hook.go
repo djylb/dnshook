@@ -14,7 +14,9 @@ import (
 const DefaultTimeout = 60 * time.Second
 
 // Hook describes a command prefix, its optional environment file and time limit.
-// Both file paths must be absolute. Name may be any non-empty string.
+// Both file paths must be absolute. Name may be any non-empty string. The
+// environment file has literal KEY=VALUE lines, blank lines and # comments;
+// nothing in it is expanded or unquoted.
 type Hook struct {
 	Name       string        `json:"name"`
 	EnvFile    string        `json:"envFile,omitempty"`

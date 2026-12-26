@@ -106,7 +106,9 @@ func (routes Routes) Validate() error {
 
 // Match returns the hook name and requested timeout of the longest matching
 // enabled suffix, falling back to the default. The first equal match wins.
-// Validate routes before use. Match skips invalid suffixes.
+// Validate routes before use. Match skips invalid suffixes. It does not
+// authorize: check the name with Under against what the chosen hook may
+// change, and do not try another route if that fails.
 func (routes Routes) Match(name string) (string, time.Duration, bool) {
 	var hook string
 	var timeout time.Duration
