@@ -28,7 +28,7 @@ func change(ctx context.Context, runner *dnshook.Runner, action, name, value str
 		Timeout: timeout,
 	})
 	if err != nil {
-		return result.Output, fmt.Errorf("%s %s: %w", action, name, err)
+		return "", fmt.Errorf("%s %s: %w", action, name, err)
 	}
 	return result.Output, nil
 }
